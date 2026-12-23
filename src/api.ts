@@ -97,3 +97,24 @@ export async function addTurn(input: {
 export async function deleteTurn(id: string): Promise<void> {
   unwrap<boolean>(await client().rpc('delete_turn', { p_code: code(), p_turn_id: id }))
 }
+
+export async function updateTurn(id: string, points: number): Promise<Turn> {
+  return unwrap<Turn>(await client().rpc('update_turn', { p_code: code(), p_turn_id: id, p_points: points }))
+}
+
+export interface PlayerPhoto {
+  player_key: string
+  image: string
+}
+
+export async function listPhotos(): Promise<PlayerPhoto[]> {
+  return unwrap<PlayerPhoto[]>(await client().from('player_photos').select('player_key, image').limit(500))
+}
+
+export async function setPlayerPhoto(name: string, image: string): Promise<void> {
+  unwrap<boolean>(await client().rpc('set_player_photo', { p_code: code(), p_name: name, p_image: image }))
+}
+
+export async function deletePlayerPhoto(name: string): Promise<void> {
+  unwrap<boolean>(await client().rpc('delete_player_photo', { p_code: code(), p_name: name }))
+}

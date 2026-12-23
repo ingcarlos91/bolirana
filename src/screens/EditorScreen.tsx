@@ -90,6 +90,9 @@ export function EditorScreen() {
             <a className="button primary" href="#/">
               Ir a las partidas
             </a>
+            <a className="button" href="#/jugadores">
+              📷 Fotos de jugadores
+            </a>
             <button className="button" onClick={() => setEditorCode(null)}>
               Salir del modo anotador
             </button>

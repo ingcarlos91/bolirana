@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
-import { addTurn, deleteGame, deleteTurn, getGame, listTurns, setGameFinished } from '../api'
+import { addTurn, deleteGame, deleteTurn, getGame, listTurns, setGameFinished, updateTurn } from '../api'
+import { Avatar } from '../components/Avatar'
 import { gameWinner, playerStats, teamTotals, winnerIndex } from '../domain/stats'
 import { slotLabel } from '../domain/labels'
 import type { Game, Turn } from '../domain/types'
 import { useIsEditor, useMe } from '../session'
 import { MyCard } from './MyCard'
+import { TurnLog } from './TurnLog'
 import { Ranking } from './Ranking'
 
 const REFRESH_MS = 5000
@@ -82,16 +84,30 @@ export function GameView({ gameId }: { gameId: string }) {
     })
   }
 
+  // Keeps "finished" in step with the scores after a throw is fixed or removed.
+  async function reconcile(next: Turn[]) {
+    const reached = winnerIndex(game!.teams.length, game!.target_score, next) !== null
+    if (reached && !finished) await setGameFinished(gameId, true)
+    if (!reached && finished) await setGameFinished(gameId, false)
+  }
+
+  function removeTurn(turn: Turn) {
+    void run(async () => {
+      await deleteTurn(turn.id)
+      await reconcile(turns.filter((t) => t.id !== turn.id))
+    })
+  }
+
+  function editTurn(turn: Turn, value: number) {
+    void run(async () => {
+      const updated = await updateTurn(turn.id, value)
+      await reconcile(turns.map((t) => (t.id === turn.id ? updated : t)))
+    })
+  }
+
   function undo() {
     const last = turns[turns.length - 1]
-    if (!last) return
-    void run(async () => {
-      await deleteTurn(last.id)
-      const rest = turns.slice(0, -1)
-      if (finished && winnerIndex(game!.teams.length, game!.target_score, rest) === null) {
-        await setGameFinished(gameId, false)
-      }
-    })
+    if (last) removeTurn(last)
   }
 
   return (
@@ -125,7 +141,10 @@ export function GameView({ gameId }: { gameId: string }) {
                       disabled={!isEditor || finished}
                       onClick={() => setPicked({ teamIndex: ti, memberIndex: mi })}
                     >
-                      <span className="slot">{slotLabel(ti, mi)}</span> {m.name} {m.repeat && <span className="tag">repite</span>}
+                      <span className="slot">{slotLabel(ti, mi)}</span>
+                      <Avatar name={m.name} size={28} />
+                      <span className="member-name">{m.name}</span>
+                      {m.repeat && <span className="tag">repite</span>}
                     </button>
                   </li>
                 )
@@ -166,6 +185,9 @@ export function GameView({ gameId }: { gameId: string }) {
         <button className="button" onClick={undo} disabled={busy || turns.length === 0}>
           Deshacer último
         </button>
+        <a className="button" href="#/jugadores">
+          📷 Fotos
+        </a>
         {finished ? (
           <button className="button" disabled={busy} onClick={() => void run(() => setGameFinished(gameId, false).then(() => {}))}>
             Reabrir partida
@@ -203,14 +225,13 @@ export function GameView({ gameId }: { gameId: string }) {
 
       <section>
         <h2>Lanzamientos</h2>
-        {turns.length === 0 && <p className="muted">Aún no hay lanzamientos.</p>}
-        <ol className="log" reversed>
-          {[...turns].reverse().map((t) => (
-            <li key={t.id}>
-              {t.player_name} ({game.teams[t.team_index]?.name}) — <strong>{t.points}</strong>
-            </li>
-          ))}
-        </ol>
+        <TurnLog
+          game={game}
+          turns={turns}
+          busy={busy}
+          onEdit={isEditor ? editTurn : undefined}
+          onDelete={isEditor ? removeTurn : undefined}
+        />
       </section>
     </>
   )

@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { backendConfigured, listGames } from './api'
 import { knownPlayers } from './domain/labels'
+import { Logo } from './components/Logo'
 import { useIsEditor, useMe } from './session'
+import { PlayersScreen } from './screens/PlayersScreen'
 import { EditorScreen } from './screens/EditorScreen'
 import { WhoAreYou } from './screens/WhoAreYou'
 import { GameView } from './screens/GameView'
@@ -10,7 +12,7 @@ import { NewGame } from './screens/NewGame'
 import { RankingScreen } from './screens/RankingScreen'
 import './App.css'
 
-type Route = { screen: 'home' } | { screen: 'new' } | { screen: 'ranking' } | { screen: 'editor' } | { screen: 'game'; id: string }
+type Route = { screen: 'home' } | { screen: 'new' } | { screen: 'ranking' } | { screen: 'editor' } | { screen: 'players' } | { screen: 'game'; id: string }
 
 function parseRoute(hash: string): Route {
   const game = hash.match(/^#\/partida\/([0-9a-f-]+)$/i)
@@ -18,6 +20,7 @@ function parseRoute(hash: string): Route {
   if (hash === '#/nueva') return { screen: 'new' }
   if (hash === '#/ranking') return { screen: 'ranking' }
   if (hash === '#/anotador') return { screen: 'editor' }
+  if (hash === '#/jugadores') return { screen: 'players' }
   return { screen: 'home' }
 }
 
@@ -42,13 +45,14 @@ export default function App() {
       .catch(() => setPlayers([]))
   }, [me, route])
 
-  const askWho = me === null && players.length > 0 && route.screen !== 'editor' && route.screen !== 'new'
+  const askWho =
+    me === null && !isEditor && players.length > 0 && (route.screen === 'home' || route.screen === 'game' || route.screen === 'ranking')
 
   return (
     <div className="app">
       <header className="topbar">
-        <a href="#/" className="brand">
-          Bolirana
+        <a href="#/" className="brand" aria-label="Bolirana Ibarra, inicio">
+          <Logo />
         </a>
         <nav>
           <a href="#/ranking" className={`navlink ${route.screen === 'ranking' ? 'active' : ''}`}>
@@ -68,6 +72,8 @@ export default function App() {
           </p>
         ) : askWho ? (
           <WhoAreYou players={players} />
+        ) : route.screen === 'players' ? (
+          <PlayersScreen />
         ) : route.screen === 'editor' ? (
           <EditorScreen />
         ) : route.screen === 'new' ? (

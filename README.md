@@ -1,4 +1,4 @@
-# Bolirana
+# Bolirana Ibarra
 
 Team draw and scorekeeping for bolirana nights: enter the players, let the app
 draw the teams, record each throw, and see the winning team plus the best and
@@ -42,6 +42,14 @@ visible to everyone until they are deleted.
 - A forgotten code cannot be recovered. Reset it with
   `delete from public.editor_secret` in the Supabase SQL editor, then create a
   new one from the app.
+
+## Scorer tools
+
+- **Fix a throw**: in a game's throw list, "Editar" changes the points of any
+  throw and "Borrar" removes it. Totals, the winner and the ranking follow.
+- **Player photos**: the scorer takes each player's photo with the phone camera
+  (after the draw, or later under "Fotos"). The app shrinks it to a 256 px
+  thumbnail stored in `player_photos`; it shows in the ranking and in games.
 
 ## Rules implemented
 

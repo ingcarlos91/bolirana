@@ -1,3 +1,4 @@
+import { Avatar } from '../components/Avatar'
 import { playerSlots } from '../domain/labels'
 import { standings } from '../domain/stats'
 import type { Game, Turn } from '../domain/types'
@@ -26,8 +27,11 @@ export function MyCard({ me, game, turns, games }: Props) {
   return (
     <section className="my-card">
       <div className="my-head">
-        <span>
-          Hola, <strong>{me}</strong>
+        <span className="my-id">
+          <Avatar name={me} size={44} />
+          <span>
+            Hola, <strong>{me}</strong>
+          </span>
         </span>
         <button className="link" onClick={() => setMe(null)}>
           No soy yo

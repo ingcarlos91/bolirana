@@ -1,20 +1,26 @@
 import { useEffect, useState } from 'react'
 import { listAllTurns, listGames } from '../api'
+import { Avatar } from '../components/Avatar'
 import { standings } from '../domain/stats'
 import type { Standing } from '../domain/stats'
+import { refreshPhotos } from '../photos'
 import { useMe } from '../session'
 
 const REFRESH_MS = 5000
 
 type SortKey = 'total' | 'average' | 'wins'
 
-const SORTS: { key: SortKey; label: string }[] = [
-  { key: 'total', label: 'Puntos' },
-  { key: 'average', label: 'Promedio' },
-  { key: 'wins', label: 'Victorias' },
+const SORTS: { key: SortKey; label: string; unit: string }[] = [
+  { key: 'total', label: 'Puntos', unit: 'puntos' },
+  { key: 'average', label: 'Promedio', unit: 'por turno' },
+  { key: 'wins', label: 'Victorias', unit: 'victorias' },
 ]
 
 const MEDALS = ['🥇', '🥈', '🥉']
+// Podium order on screen: second, first, third.
+const PODIUM = [1, 0, 2]
+
+const same = (a: string, b: string | null) => b !== null && a.trim().toLowerCase() === b.trim().toLowerCase()
 
 /** All-time table that refreshes on its own, so players can follow it on their phones. */
 export function RankingScreen() {
@@ -34,6 +40,7 @@ export function RankingScreen() {
         })
         .catch((e: Error) => active && setError(e.message))
     void load()
+    void refreshPhotos().catch(() => {})
     const timer = window.setInterval(() => void load(), REFRESH_MS)
     return () => {
       active = false
@@ -42,6 +49,11 @@ export function RankingScreen() {
   }, [])
 
   const sorted = rows ? [...rows].sort((a, b) => b[sort] - a[sort] || b.total - a.total || a.name.localeCompare(b.name)) : []
+  const unit = SORTS.find((s) => s.key === sort)?.unit ?? ''
+  // With three or more players the top three go on the podium, and the list continues from fourth.
+  const hasPodium = sorted.length >= 3
+  const listed = hasPodium ? sorted.slice(3) : sorted
+  const offset = hasPodium ? 3 : 0
 
   return (
     <>
@@ -64,19 +76,37 @@ export function RankingScreen() {
 
       {error && <p className="error">{error}</p>}
       {rows === null && !error && <p className="muted">Cargando…</p>}
-      {rows?.length === 0 && <p className="muted">Todavía no hay lanzamientos anotados.</p>}
+      {rows?.length === 0 && <p className="empty">Todavía no hay lanzamientos anotados.</p>}
+
+      {hasPodium && (
+        <div className="podium">
+          {PODIUM.map((place) => {
+            const row = sorted[place]
+            return (
+              <div key={row.name} className={`podium-step place-${place + 1} ${same(row.name, me) ? 'me' : ''}`}>
+                <Avatar name={row.name} size={place === 0 ? 84 : 64} />
+                <span className="podium-medal">{MEDALS[place]}</span>
+                <strong className="podium-name">
+                  {row.name}
+                  {same(row.name, me) && ' (tú)'}
+                </strong>
+                <span className="podium-figure">{row[sort]}</span>
+                <span className="muted">{unit}</span>
+              </div>
+            )
+          })}
+        </div>
+      )}
 
       <ol className="standings">
-        {sorted.map((row, i) => (
-          <li
-            key={row.name}
-            className={`${i === 0 ? 'first' : ''} ${me && row.name.trim().toLowerCase() === me.trim().toLowerCase() ? 'me' : ''}`}
-          >
-            <span className="position">{MEDALS[i] ?? i + 1}</span>
+        {listed.map((row, i) => (
+          <li key={row.name} className={`${i + offset === 0 ? 'first' : ''} ${same(row.name, me) ? 'me' : ''}`}>
+            <span className="position">{MEDALS[i + offset] ?? i + offset + 1}</span>
+            <Avatar name={row.name} size={44} />
             <span className="who">
               <strong>
                 {row.name}
-                {me && row.name.trim().toLowerCase() === me.trim().toLowerCase() && ' (tú)'}
+                {same(row.name, me) && ' (tú)'}
               </strong>
               <span className="muted">
                 {row.games} {row.games === 1 ? 'partida' : 'partidas'} · {row.wins} {row.wins === 1 ? 'ganada' : 'ganadas'} ·{' '}
@@ -84,8 +114,8 @@ export function RankingScreen() {
               </span>
             </span>
             <span className="figure">
-              <strong>{sort === 'average' ? row.average : sort === 'wins' ? row.wins : row.total}</strong>
-              <span className="muted">{sort === 'average' ? 'por turno' : sort === 'wins' ? 'victorias' : 'puntos'}</span>
+              <strong>{row[sort]}</strong>
+              <span className="muted">{unit}</span>
             </span>
           </li>
         ))}

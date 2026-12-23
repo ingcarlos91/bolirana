@@ -1,0 +1,37 @@
+import { useEffect, useState } from 'react'
+import { listGames } from '../api'
+import { PhotoControl } from '../components/PhotoControl'
+import { knownPlayers } from '../domain/labels'
+import { useIsEditor } from '../session'
+
+/** Editor-only: take each player's photo for the ranking. */
+export function PlayersScreen() {
+  const isEditor = useIsEditor()
+  const [players, setPlayers] = useState<string[] | null>(null)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    listGames()
+      .then((games) => setPlayers(knownPlayers(games)))
+      .catch((e: Error) => setError(e.message))
+  }, [])
+
+  if (!isEditor) {
+    return (
+      <p>
+        Para tomar fotos hay que entrar al <a href="#/anotador">modo anotador</a>.
+      </p>
+    )
+  }
+
+  return (
+    <>
+      <h2>Fotos de los jugadores</h2>
+      <p className="muted">Tómale la foto a cada uno; aparece en el ranking y en las partidas.</p>
+      {error && <p className="error">{error}</p>}
+      {players === null && !error && <p className="muted">Cargando…</p>}
+      {players?.length === 0 && <p className="muted">Todavía no hay jugadores. Crea una partida primero.</p>}
+      <div className="photo-list">{players?.map((name) => <PhotoControl key={name} name={name} />)}</div>
+    </>
+  )
+}

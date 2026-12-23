@@ -1,30 +1,44 @@
 :root {
-  --bg: #f6f7f4;
+  --bg: #f3f5ef;
+  --bg-glow: #dff2e2;
   --surface: #ffffff;
-  --border: #d9dcd3;
-  --text: #1c2118;
-  --muted: #667062;
-  --accent: #1f7a3a;
-  --accent-soft: #e3f3e7;
+  --surface-2: #f6f8f3;
+  --border: #dde2d6;
+  --text: #17201a;
+  --muted: #647062;
+  --accent: #1f8a45;
+  --accent-strong: #156c34;
+  --accent-soft: #e2f4e7;
+  --gold: #c98a0b;
+  --gold-soft: #fbf0d3;
   --danger: #b3261e;
+  --shadow: 0 1px 2px rgb(16 32 20 / 6%), 0 6px 20px rgb(16 32 20 / 6%);
+  --radius: 16px;
 
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.45;
   color: var(--text);
   background: var(--bg);
   color-scheme: light dark;
+  -webkit-text-size-adjust: 100%;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #12160f;
-    --surface: #1b2117;
-    --border: #333b2e;
-    --text: #eef1ea;
-    --muted: #9aa494;
-    --accent: #4cc06e;
-    --accent-soft: #1d3324;
-    --danger: #f2796f;
+    --bg: #0c120e;
+    --bg-glow: #12251a;
+    --surface: #151d17;
+    --surface-2: #1b251e;
+    --border: #283429;
+    --text: #edf2ec;
+    --muted: #93a093;
+    --accent: #4fcf78;
+    --accent-strong: #7fe39f;
+    --accent-soft: #173021;
+    --gold: #f5b82e;
+    --gold-soft: #2e2710;
+    --danger: #ff8b81;
+    --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 28%);
   }
 }
 
@@ -34,4 +48,38 @@
 
 body {
   margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(900px 420px at 50% -120px, var(--bg-glow), transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button,
+  .tab,
+  .member,
+  .list a {
+    transition:
+      transform 0.12s ease,
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+
+  .button:active:not(:disabled),
+  .tab:active,
+  .member:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+
+/* Author styles below set display on inputs; keep `hidden` meaning hidden. */
+[hidden] {
+  display: none !important;
 }

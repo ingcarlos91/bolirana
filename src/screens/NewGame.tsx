@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { createGame } from '../api'
 import { drawTeams, parseNames } from '../domain/draw'
+import { Avatar } from '../components/Avatar'
+import { PhotoControl } from '../components/PhotoControl'
 import { slotLabel } from '../domain/labels'
 import type { Team } from '../domain/types'
 import { useIsEditor } from '../session'
@@ -107,7 +109,10 @@ export function NewGame() {
                 <ol className="members">
                   {team.members.map((m, mi) => (
                     <li key={mi} className="member-row">
-                      <span className="slot">{slotLabel(ti, mi)}</span> {m.name} {m.repeat && <span className="tag">repite</span>}
+                      <span className="slot">{slotLabel(ti, mi)}</span>
+                      <Avatar name={m.name} size={28} />
+                      <span className="member-name">{m.name}</span>
+                      {m.repeat && <span className="tag">repite</span>}
                     </li>
                   ))}
                 </ol>
@@ -119,7 +124,15 @@ export function NewGame() {
               Los equipos no quedaban parejos, así que un jugador de cada equipo corto lanza dos veces por ronda.
             </p>
           )}
-          <button className="button primary" onClick={start} disabled={saving}>
+          <details className="photos-block">
+            <summary>📷 Tomar fotos de los jugadores</summary>
+            <div className="photo-list">
+              {names.map((n) => (
+                <PhotoControl key={n} name={n} />
+              ))}
+            </div>
+          </details>
+          <button className="button primary block" onClick={start} disabled={saving}>
             {saving ? 'Guardando…' : 'Empezar partida'}
           </button>
         </>
