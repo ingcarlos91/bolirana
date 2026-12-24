@@ -38,7 +38,7 @@ export function winnerIndex(teamCount: number, target: number, turns: Turn[]): n
 export function playerStats(turns: Turn[]): PlayerStat[] {
   const byName = new Map<string, PlayerStat>()
   for (const t of turns) {
-    const stat = byName.get(t.player_name) ?? { name: t.player_name, total: 0, turns: 0, average: 0, best: 0 }
+    const stat = byName.get(t.player_name) ?? { name: t.player_name, total: 0, turns: 0, average: 0, best: t.points }
     stat.total += t.points
     stat.turns += 1
     stat.best = Math.max(stat.best, t.points)

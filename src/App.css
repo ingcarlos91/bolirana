@@ -906,3 +906,22 @@ tr:last-child td {
     grid-template-columns: 1fr;
   }
 }
+
+/* Sign toggle for negative throws */
+.button.sign {
+  min-width: 3.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.button.sign[aria-pressed='true'] {
+  border-color: var(--danger, #c0392b);
+  color: var(--danger, #c0392b);
+}
+
+.log-points.negative {
+  color: var(--danger, #c0392b);
+}
+
+.entry .button.sign {
+  flex: 0 0 auto;
+}

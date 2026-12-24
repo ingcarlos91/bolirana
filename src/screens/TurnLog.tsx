@@ -1,3 +1,4 @@
+import { parsePoints, toggleSign } from '../domain/points'
 import { useState } from 'react'
 import { Avatar } from '../components/Avatar'
 import type { Game, Turn } from '../domain/types'
@@ -20,8 +21,8 @@ export function TurnLog({ game, turns, onEdit, onDelete, busy }: Props) {
   if (turns.length === 0) return <p className="muted">Aún no hay lanzamientos.</p>
 
   function save(turn: Turn) {
-    const points = Number(value)
-    if (value.trim() === '' || !Number.isInteger(points) || points < 0) return
+    const points = parsePoints(value)
+    if (points === null) return
     onEdit?.(turn, points)
     setEditing(null)
   }
@@ -45,14 +46,23 @@ export function TurnLog({ game, turns, onEdit, onDelete, busy }: Props) {
               }}
             >
               <input
-                type="number"
+                type="text"
                 inputMode="numeric"
-                min={0}
+                autoComplete="off"
                 autoFocus
                 aria-label={`Puntos de ${turn.player_name}`}
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
               />
+              <button
+                type="button"
+                className="button small sign"
+                aria-label="Cambiar entre positivo y negativo"
+                aria-pressed={value.trim().startsWith('-')}
+                onClick={() => setValue(toggleSign(value))}
+              >
+                +/−
+              </button>
               <button className="button small primary" disabled={busy}>
                 Guardar
               </button>
@@ -62,7 +72,7 @@ export function TurnLog({ game, turns, onEdit, onDelete, busy }: Props) {
             </form>
           ) : (
             <>
-              <strong className="log-points">{turn.points}</strong>
+              <strong className={turn.points < 0 ? 'log-points negative' : 'log-points'}>{turn.points}</strong>
               {onEdit && (
                 <button
                   className="link"

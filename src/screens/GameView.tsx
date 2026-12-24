@@ -1,3 +1,4 @@
+import { parsePoints, toggleSign } from '../domain/points'
 import { useCallback, useEffect, useState } from 'react'
 import { addTurn, deleteGame, deleteTurn, getGame, listTurns, restartGame, setGameFinished, updateTurn } from '../api'
 import { Avatar } from '../components/Avatar'
@@ -66,9 +67,9 @@ export function GameView({ gameId }: { gameId: string }) {
   function submit(event: React.FormEvent) {
     event.preventDefault()
     if (!picked || !currentMember) return
-    const value = Number(points)
-    if (points.trim() === '' || !Number.isInteger(value) || value < 0) {
-      setError('Escribe un puntaje válido (0 o más)')
+    const value = parsePoints(points)
+    if (value === null) {
+      setError('Escribe un puntaje válido; puede ser negativo, por ejemplo -50')
       return
     }
     void run(async () => {
@@ -172,14 +173,24 @@ export function GameView({ gameId }: { gameId: string }) {
             <strong>{currentMember.name}</strong>
             <input
               key={`${picked.teamIndex}-${picked.memberIndex}`}
-              type="number"
+              type="text"
               inputMode="numeric"
-              min={0}
+              autoComplete="off"
+              placeholder="0"
               autoFocus
               value={points}
               onChange={(e) => setPoints(e.target.value)}
             />
           </label>
+          <button
+            type="button"
+            className="button sign"
+            aria-label="Cambiar entre positivo y negativo"
+            aria-pressed={points.trim().startsWith('-')}
+            onClick={() => setPoints(toggleSign(points))}
+          >
+            +/−
+          </button>
           <button className="button primary" disabled={busy}>
             Anotar
           </button>

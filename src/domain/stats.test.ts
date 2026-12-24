@@ -104,3 +104,15 @@ describe('standings', () => {
     expect(result[0]).toMatchObject({ name: 'Marta', wins: 1 })
   })
 })
+
+describe('negative throws', () => {
+  it('subtract from the team total', () => {
+    expect(teamTotals(2, [turn(0, 'Ana', 100), turn(0, 'Ana', -30), turn(1, 'Marta', -50)])).toEqual([70, -50])
+  })
+
+  it('count in the player total and average, and the best throw can be negative', () => {
+    const [ana, marta] = playerStats([turn(0, 'Ana', 100), turn(0, 'Ana', -30), turn(1, 'Marta', -50), turn(1, 'Marta', -10)])
+    expect(ana).toMatchObject({ name: 'Ana', total: 70, average: 35, best: 100 })
+    expect(marta).toMatchObject({ name: 'Marta', total: -60, average: -30, best: -10 })
+  })
+})
