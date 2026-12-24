@@ -50,6 +50,9 @@ visible to everyone until they are deleted.
 - **Restart a game**: "Reiniciar / jugadores" clears the game's throws and
   reopens it, either keeping the teams or with a new draw after editing the
   player list (someone arrived or left).
+- **Hosts**: players named exactly "Carlos" or "Isa" (`src/domain/hosts.ts`) keep
+  their scores but hold no place; places, medals and "best player" go to the
+  next player. Team results are not affected.
 - **Player photos**: the scorer takes each player's photo with the phone camera
   (after the draw, or later under "Fotos"). The app shrinks it to a 256 px
   thumbnail stored in `player_photos`; it shows in the ranking and in games.

@@ -925,3 +925,23 @@ tr:last-child td {
 .entry .button.sign {
   flex: 0 0 auto;
 }
+
+/* Hosts: they score, but hold no place */
+.host-note {
+  margin: 12px 0;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px dashed var(--accent);
+  border-radius: var(--radius);
+}
+
+.host-tag {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+td .host-tag {
+  display: inline;
+}

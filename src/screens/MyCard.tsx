@@ -1,5 +1,6 @@
 import { Avatar } from '../components/Avatar'
 import { playerSlots } from '../domain/labels'
+import { withPlaces } from '../domain/hosts'
 import { standings } from '../domain/stats'
 import type { Game, Turn } from '../domain/types'
 import { setMe } from '../session'
@@ -22,7 +23,7 @@ export function MyCard({ me, game, turns, games }: Props) {
   const total = mine.reduce((sum, t) => sum + t.points, 0)
   const slots = game ? playerSlots(game.teams, me) : []
   const table = games ? standings(games, turns) : []
-  const position = table.findIndex((row) => same(row.name, me))
+  const mineInTable = withPlaces(table).find((p) => same(p.row.name, me))
 
   return (
     <section className="my-card">
@@ -63,8 +64,8 @@ export function MyCard({ me, game, turns, games }: Props) {
         </div>
         {games && (
           <div>
-            <strong>{position >= 0 ? `#${position + 1}` : '—'}</strong>
-            <span className="muted">en el ranking</span>
+            <strong>{!mineInTable ? '—' : mineInTable.place === null ? '🏠' : `#${mineInTable.place + 1}`}</strong>
+            <span className="muted">{mineInTable?.host ? 'anfitrión, no compites' : 'en el ranking'}</span>
           </div>
         )}
       </div>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { listAllTurns, listGames } from '../api'
 import { Avatar } from '../components/Avatar'
+import { withPlaces } from '../domain/hosts'
 import { standings } from '../domain/stats'
 import type { Standing } from '../domain/stats'
 import { refreshPhotos } from '../photos'
@@ -50,10 +51,14 @@ export function RankingScreen() {
 
   const sorted = rows ? [...rows].sort((a, b) => b[sort] - a[sort] || b.total - a.total || a.name.localeCompare(b.name)) : []
   const unit = SORTS.find((s) => s.key === sort)?.unit ?? ''
-  // With three or more players the top three go on the podium, and the list continues from fourth.
-  const hasPodium = sorted.length >= 3
-  const listed = hasPodium ? sorted.slice(3) : sorted
-  const offset = hasPodium ? 3 : 0
+  // Hosts keep their figures but hold no place: places and medals skip them.
+  const placed = withPlaces(sorted)
+  const eligible = placed.filter((p) => !p.host)
+  // With three or more players who can win, the top three go on the podium and leave the list.
+  const hasPodium = eligible.length >= 3
+  const onPodium = hasPodium ? eligible.slice(0, 3).map((p) => p.row) : []
+  const listed = placed.filter((p) => !onPodium.includes(p.row))
+  const hostLeader = placed[0]?.host && eligible.length > 0 ? placed[0].row : null
 
   return (
     <>
@@ -78,10 +83,17 @@ export function RankingScreen() {
       {rows === null && !error && <p className="muted">Cargando…</p>}
       {rows?.length === 0 && <p className="empty">Todavía no hay lanzamientos anotados.</p>}
 
+      {hostLeader && (
+        <p className="host-note">
+          🏠 <strong>{hostLeader.name}</strong> va de primero, pero es anfitrión y no puede ganar. El ganador es{' '}
+          <strong>{eligible[0].row.name}</strong>.
+        </p>
+      )}
+
       {hasPodium && (
         <div className="podium">
           {PODIUM.map((place) => {
-            const row = sorted[place]
+            const row = onPodium[place]
             return (
               <div key={row.name} className={`podium-step place-${place + 1} ${same(row.name, me) ? 'me' : ''}`}>
                 <span className="podium-avatar">
@@ -101,15 +113,16 @@ export function RankingScreen() {
       )}
 
       <ol className="standings">
-        {listed.map((row, i) => (
-          <li key={row.name} className={`${i + offset === 0 ? 'first' : ''} ${same(row.name, me) ? 'me' : ''}`}>
-            <span className="position">{MEDALS[i + offset] ?? i + offset + 1}</span>
+        {listed.map(({ row, host, place }) => (
+          <li key={row.name} className={`${place === 0 ? 'first' : ''} ${host ? 'host' : ''} ${same(row.name, me) ? 'me' : ''}`}>
+            <span className="position">{place === null ? '🏠' : (MEDALS[place] ?? place + 1)}</span>
             <Avatar name={row.name} size={44} />
             <span className="who">
               <strong>
                 {row.name}
                 {same(row.name, me) && ' (tú)'}
               </strong>
+              {host && <span className="host-tag">Anfitrión · no compite por el primer puesto</span>}
               <span className="muted">
                 {row.games} {row.games === 1 ? 'partida' : 'partidas'} · {row.wins} {row.wins === 1 ? 'ganada' : 'ganadas'} ·{' '}
                 {row.turns} {row.turns === 1 ? 'turno' : 'turnos'} · mejor {row.best}
