@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
-import { addTurn, deleteGame, deleteTurn, getGame, listTurns, setGameFinished, updateTurn } from '../api'
+import { addTurn, deleteGame, deleteTurn, getGame, listTurns, restartGame, setGameFinished, updateTurn } from '../api'
 import { Avatar } from '../components/Avatar'
 import { gameWinner, playerStats, teamTotals, winnerIndex } from '../domain/stats'
 import { slotLabel } from '../domain/labels'
-import type { Game, Turn } from '../domain/types'
+import type { Game, Team, Turn } from '../domain/types'
 import { useIsEditor, useMe } from '../session'
 import { MyCard } from './MyCard'
+import { RestartPanel } from './RestartPanel'
 import { TurnLog } from './TurnLog'
 import { Ranking } from './Ranking'
 
@@ -21,6 +22,7 @@ export function GameView({ gameId }: { gameId: string }) {
   const [picked, setPicked] = useState<{ teamIndex: number; memberIndex: number } | null>(null)
   const [busy, setBusy] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [restarting, setRestarting] = useState(false)
 
   const load = useCallback(async () => {
     try {
@@ -102,6 +104,14 @@ export function GameView({ gameId }: { gameId: string }) {
     void run(async () => {
       const updated = await updateTurn(turn.id, value)
       await reconcile(turns.map((t) => (t.id === turn.id ? updated : t)))
+    })
+  }
+
+  function restart(teams?: Team[]) {
+    void run(async () => {
+      await restartGame(gameId, teams)
+      setPicked(null)
+      setRestarting(false)
     })
   }
 
@@ -188,6 +198,9 @@ export function GameView({ gameId }: { gameId: string }) {
         <a className="button" href="#/jugadores">
           📷 Fotos
         </a>
+        <button className="button" disabled={busy} onClick={() => setRestarting((open) => !open)}>
+          🔄 Reiniciar / jugadores
+        </button>
         {finished ? (
           <button className="button" disabled={busy} onClick={() => void run(() => setGameFinished(gameId, false).then(() => {}))}>
             Reabrir partida
@@ -217,6 +230,9 @@ export function GameView({ gameId }: { gameId: string }) {
           </button>
         )}
       </div>
+      )}
+      {isEditor && restarting && (
+        <RestartPanel game={game} turnCount={turns.length} busy={busy} onRestart={restart} onClose={() => setRestarting(false)} />
       )}
       <section>
         <h2>Jugadores</h2>

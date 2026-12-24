@@ -773,6 +773,17 @@ tr:last-child td {
   font-weight: 700;
 }
 
+/* ---------- Restart panel ---------- */
+.restart {
+  margin: 12px 0;
+  border-color: var(--accent);
+}
+
+.restart .teams .card {
+  box-shadow: none;
+  background: var(--surface-2);
+}
+
 /* ---------- Photos ---------- */
 .photo-list {
   display: grid;

@@ -118,3 +118,8 @@ export async function setPlayerPhoto(name: string, image: string): Promise<void>
 export async function deletePlayerPhoto(name: string): Promise<void> {
   unwrap<boolean>(await client().rpc('delete_player_photo', { p_code: code(), p_name: name }))
 }
+
+/** Clears the game's throws and reopens it; pass teams to replace the draw as well. */
+export async function restartGame(id: string, teams?: Team[]): Promise<Game> {
+  return unwrap<Game>(await client().rpc('restart_game', { p_code: code(), p_game_id: id, p_teams: teams ?? null }))
+}

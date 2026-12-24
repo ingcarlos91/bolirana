@@ -47,6 +47,9 @@ visible to everyone until they are deleted.
 
 - **Fix a throw**: in a game's throw list, "Editar" changes the points of any
   throw and "Borrar" removes it. Totals, the winner and the ranking follow.
+- **Restart a game**: "Reiniciar / jugadores" clears the game's throws and
+  reopens it, either keeping the teams or with a new draw after editing the
+  player list (someone arrived or left).
 - **Player photos**: the scorer takes each player's photo with the phone camera
   (after the draw, or later under "Fotos"). The app shrinks it to a 256 px
   thumbnail stored in `player_photos`; it shows in the ranking and in games.

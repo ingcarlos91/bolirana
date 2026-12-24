@@ -39,3 +39,8 @@ export function knownPlayers(games: Game[]): string[] {
   }
   return [...names.values()].sort((a, b) => a.localeCompare(b, 'es'))
 }
+
+/** The players of one game, once each and in team order; repeated throws are not people. */
+export function roster(teams: Team[]): string[] {
+  return teams.flatMap((team) => team.members.filter((member) => !member.repeat).map((member) => member.name))
+}

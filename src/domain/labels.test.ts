@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { knownPlayers, playerSlots, slotLabel } from './labels'
+import { knownPlayers, roster, playerSlots, slotLabel } from './labels'
 import type { Game, Team } from './types'
 
 const teams: Team[] = [
@@ -37,5 +37,11 @@ describe('knownPlayers', () => {
   it('lists every distinct player across games in alphabetical order', () => {
     const other: Team[] = [{ name: 'Equipo 1', members: [{ name: 'Zoe', repeat: false }, { name: 'Ana', repeat: false }] }]
     expect(knownPlayers([game('a', teams), game('b', other)])).toEqual(['Ana', 'Juan', 'Luis', 'Marta', 'Tito', 'Zoe'])
+  })
+})
+
+describe('roster', () => {
+  it('lists each player of a game once, in team order, without the repeated throws', () => {
+    expect(roster(teams)).toEqual(['Ana', 'Luis', 'Tito', 'Marta', 'Juan'])
   })
 })

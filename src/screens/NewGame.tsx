@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { createGame } from '../api'
+import { createGame, listGames } from '../api'
 import { drawTeams, parseNames } from '../domain/draw'
 import { Avatar } from '../components/Avatar'
 import { PhotoControl } from '../components/PhotoControl'
-import { slotLabel } from '../domain/labels'
+import { roster, slotLabel } from '../domain/labels'
 import type { Team } from '../domain/types'
 import { useIsEditor } from '../session'
 
@@ -25,6 +25,23 @@ export function NewGame() {
       setTeams(drawTeams(names, Number(teamCount)))
     } catch (e) {
       setTeams(null)
+      setError((e as Error).message)
+    }
+  }
+
+  // Saves retyping the list when the same group plays again.
+  async function loadLastPlayers() {
+    setError('')
+    try {
+      const [last] = await listGames()
+      if (!last) {
+        setError('Todavía no hay una partida anterior')
+        return
+      }
+      setNamesText(roster(last.teams).join('\n'))
+      setTeamCount(String(last.teams.length))
+      setTeams(null)
+    } catch (e) {
       setError((e as Error).message)
     }
   }
@@ -95,9 +112,14 @@ export function NewGame() {
       </label>
       <p className="muted">{names.length} jugadores</p>
 
-      <button className="button primary" onClick={draw} disabled={names.length < 2}>
-        {teams ? 'Volver a sortear' : 'Sortear equipos'}
-      </button>
+      <div className="actions">
+        <button className="button primary" onClick={draw} disabled={names.length < 2}>
+          🎲 {teams ? 'Volver a sortear' : 'Sortear equipos'}
+        </button>
+        <button type="button" className="button" onClick={() => void loadLastPlayers()}>
+          Usar los jugadores de la última partida
+        </button>
+      </div>
       {error && <p className="error">{error}</p>}
 
       {teams && (
