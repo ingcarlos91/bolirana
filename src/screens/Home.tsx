@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { listAllTurns, listGames } from '../api'
 import type { Game, Turn } from '../domain/types'
-import { useIsEditor, useMe } from '../session'
+import { knownPlayers } from '../domain/labels'
+import { setMe, useIsEditor, useMe } from '../session'
 import { MyCard } from './MyCard'
 
 export function Home() {
@@ -20,25 +21,33 @@ export function Home() {
       .catch((e: Error) => setError(e.message))
   }, [])
 
+  // A remembered name that is no longer in any game (its game was deleted) is forgotten.
+  const stale = Boolean(me && games && !knownPlayers(games).some((n) => n.trim().toLowerCase() === me.trim().toLowerCase()))
+  useEffect(() => {
+    if (stale) setMe(null)
+  }, [stale])
+
   return (
     <>
-      {me && games && <MyCard me={me} turns={turns} games={games} />}
-      {isEditor && (
-        <>
+      {me && games && !stale && <MyCard me={me} turns={turns} games={games} />}
+      <div className="actions">
+        {isEditor && (
           <a className="button primary" href="#/nueva">
-            Nueva partida
-          </a>{' '}
-        </>
-      )}
-      <a className="button" href="#/ranking">
-        Ver ranking
-      </a>
+            ＋ Nueva partida
+          </a>
+        )}
+        <a className="button" href="#/ranking">
+          🏆 Ver ranking
+        </a>
+      </div>
       {error && <p className="error">{error}</p>}
 
       <section>
         <h2>Partidas</h2>
         {games === null && !error && <p className="muted">Cargando…</p>}
-        {games?.length === 0 && <p className="muted">Todavía no hay partidas.</p>}
+        {games?.length === 0 && (
+          <p className="empty">{isEditor ? 'Todavía no hay partidas. Crea la primera con "Nueva partida".' : 'Todavía no hay partidas.'}</p>
+        )}
         <ul className="list">
           {games?.map((g) => (
             <li key={g.id}>

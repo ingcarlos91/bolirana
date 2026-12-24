@@ -114,6 +114,18 @@ h3 {
   border-radius: var(--radius);
 }
 
+main {
+  padding-top: 12px;
+}
+
+main > h2:first-child {
+  margin-top: 8px;
+}
+
+main > .actions:first-child {
+  margin-top: 4px;
+}
+
 .footer {
   margin-top: 56px;
   text-align: center;
@@ -404,9 +416,13 @@ textarea:focus {
 .member-name {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
+
+.who-option {
+  justify-content: flex-start;
+  text-align: left;
 }
 
 .winner {
@@ -485,7 +501,7 @@ textarea:focus {
 
 .who-are-you .names {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 8px;
   margin: 12px 0;
 }
@@ -546,10 +562,19 @@ textarea:focus {
   border-color: var(--gold);
 }
 
+.podium-avatar {
+  position: relative;
+  display: inline-flex;
+  margin-bottom: 8px;
+}
+
 .podium-medal {
-  margin-top: -12px;
-  font-size: 1.4rem;
+  position: absolute;
+  right: -10px;
+  bottom: -8px;
+  font-size: 1.7rem;
   line-height: 1;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 40%));
 }
 
 .podium-step .muted {
@@ -807,6 +832,10 @@ tr:last-child td {
     gap: 8px;
   }
 
+  .who {
+    font-size: 0.95rem;
+  }
+
   .card {
     padding: 10px;
   }
@@ -827,9 +856,13 @@ tr:last-child td {
     flex: 1 1 100%;
   }
 
-  .entry .button,
-  .actions .button {
+  .entry .button {
     flex: 1;
+  }
+
+  /* Buttons share the row while they fit, then wrap instead of squeezing their text. */
+  .actions .button {
+    flex: 1 1 150px;
   }
 
   th,
@@ -853,5 +886,12 @@ tr:last-child td {
   .figure strong,
   .podium-figure {
     font-size: 1.25rem;
+  }
+}
+
+/* Narrow phones: one team per row, so names are never cut. */
+@media (max-width: 480px) {
+  .teams {
+    grid-template-columns: 1fr;
   }
 }

@@ -84,8 +84,10 @@ export function RankingScreen() {
             const row = sorted[place]
             return (
               <div key={row.name} className={`podium-step place-${place + 1} ${same(row.name, me) ? 'me' : ''}`}>
-                <Avatar name={row.name} size={place === 0 ? 84 : 64} />
-                <span className="podium-medal">{MEDALS[place]}</span>
+                <span className="podium-avatar">
+                  <Avatar name={row.name} size={place === 0 ? 84 : 64} />
+                  <span className="podium-medal">{MEDALS[place]}</span>
+                </span>
                 <strong className="podium-name">
                   {row.name}
                   {same(row.name, me) && ' (tú)'}

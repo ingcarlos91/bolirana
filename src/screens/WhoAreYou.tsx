@@ -1,3 +1,4 @@
+import { Avatar } from '../components/Avatar'
 import { setMe } from '../session'
 
 /** First-visit question, so the app can show each person their own numbers. */
@@ -8,12 +9,13 @@ export function WhoAreYou({ players }: { players: string[] }) {
       <p className="muted">Elige tu nombre para ver tu equipo, tu letra y cómo vas.</p>
       <div className="names">
         {players.map((name) => (
-          <button key={name} className="button" onClick={() => setMe(name)}>
-            {name}
+          <button key={name} className="button who-option" onClick={() => setMe(name)}>
+            <Avatar name={name} size={32} />
+            <span className="member-name">{name}</span>
           </button>
         ))}
       </div>
-      <button className="button" onClick={() => setMe('')}>
+      <button className="button block" onClick={() => setMe('')}>
         Solo estoy mirando
       </button>
     </section>

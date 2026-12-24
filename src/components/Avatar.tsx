@@ -1,11 +1,10 @@
 import { photoKey, usePhotos } from '../photos'
 
-const HUES = [142, 24, 200, 280, 330, 48, 172, 256]
-
+// Spreads names around the colour wheel so teammates rarely share a colour.
 function hue(name: string): number {
-  let sum = 0
-  for (const char of name) sum += char.codePointAt(0) ?? 0
-  return HUES[sum % HUES.length]
+  let hash = 7
+  for (const char of name.trim().toLowerCase()) hash = (hash * 31 + (char.codePointAt(0) ?? 0)) % 100003
+  return (hash * 47) % 360
 }
 
 /** Player photo, or coloured initials when there is none yet. */
